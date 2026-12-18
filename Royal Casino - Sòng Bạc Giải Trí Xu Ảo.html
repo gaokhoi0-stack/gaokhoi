@@ -1,0 +1,885 @@
+<!DOCTYPE html>
+<html lang="vi" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ROYAL CASINO - Sòng Bạc Giải Trí Xu Ảo</title>
+    <!-- Tải Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Tải Font chữ Google: Playfair Display (Sang trọng) và Inter (Hiện đại, dễ đọc) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600&display=swap" rel="stylesheet">
+    <!-- Tải Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Tải Tone.js cho hiệu ứng âm thanh sòng bạc (tùy chọn, không dùng URL âm thanh ngoài) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        serif: ['Playfair Display', 'serif'],
+                    },
+                    colors: {
+                        casino: {
+                            black: '#08080a',
+                            dark: '#121114',
+                            card: '#19161b',
+                            gold: '#d4af37',
+                            goldLight: '#f5e08a',
+                            goldDark: '#997515',
+                            crimson: '#7a0c1e',
+                            crimsonBright: '#a8142b',
+                        }
+                    },
+                    boxShadow: {
+                        'gold': '0 0 20px rgba(212, 175, 55, 0.25)',
+                        'gold-strong': '0 0 30px rgba(212, 175, 55, 0.45)',
+                        'crimson': '0 0 25px rgba(122, 12, 30, 0.5)',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Thiết lập nền và hiệu ứng sang trọng */
+        body {
+            background-color: #08080a;
+            background-image: 
+                radial-gradient(circle at 15% 15%, rgba(122, 12, 30, 0.22) 0%, transparent 45%),
+                radial-gradient(circle at 85% 20%, rgba(212, 175, 55, 0.12) 0%, transparent 40%),
+                radial-gradient(circle at 50% 100%, rgba(122, 12, 30, 0.18) 0%, transparent 50%);
+            background-attachment: fixed;
+            color: #f3f4f6;
+            overflow-x: hidden;
+        }
+
+        /* Chữ hiệu ứng vàng kim loại */
+        .text-gold-gradient {
+            background: linear-gradient(135deg, #f9eab0 0%, #d4af37 45%, #aa8018 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        /* Nút vàng kim loại */
+        .btn-gold {
+            background: linear-gradient(135deg, #f3dc84 0%, #d4af37 50%, #a67c14 100%);
+            color: #0d0b0e;
+            transition: all 0.25s ease;
+        }
+        .btn-gold:hover:not(:disabled) {
+            background: linear-gradient(135deg, #fbf0be 0%, #e4c14b 50%, #ba8e1d 100%);
+            box-shadow: 0 0 22px rgba(212, 175, 55, 0.5);
+            transform: translateY(-2px);
+        }
+        .btn-gold:active:not(:disabled) {
+            transform: translateY(0);
+        }
+        .btn-gold:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* Nút đỏ nhung */
+        .btn-crimson {
+            background: linear-gradient(135deg, #a8142b 0%, #7a0c1e 60%, #4d0511 100%);
+            border: 1px solid rgba(212, 175, 55, 0.4);
+            color: #fff;
+            transition: all 0.25s ease;
+        }
+        .btn-crimson:hover:not(:disabled) {
+            background: linear-gradient(135deg, #c21b35 0%, #911025 60%, #610716 100%);
+            box-shadow: 0 0 22px rgba(168, 20, 43, 0.6);
+            transform: translateY(-2px);
+        }
+
+        /* Hiệu ứng viền vàng lấp lánh */
+        .gold-border-card {
+            border: 1px solid rgba(212, 175, 55, 0.3);
+            background: linear-gradient(180deg, rgba(28, 23, 30, 0.95) 0%, rgba(16, 14, 18, 0.98) 100%);
+        }
+
+        /* Hiệu ứng rung / quay cho Máy xèng */
+        @keyframes slotSpinBlur {
+            0% { transform: translateY(-12px); filter: blur(2px); }
+            50% { transform: translateY(12px); filter: blur(3px); }
+            100% { transform: translateY(-12px); filter: blur(2px); }
+        }
+        .reel-spinning {
+            animation: slotSpinBlur 0.12s linear infinite;
+        }
+
+        /* Hiệu ứng lắc xúc xắc */
+        @keyframes diceShake {
+            0%, 100% { transform: rotate(0deg) scale(1); }
+            20% { transform: rotate(-18deg) scale(1.1); }
+            40% { transform: rotate(18deg) scale(1.05); }
+            60% { transform: rotate(-14deg) scale(1.12); }
+            80% { transform: rotate(14deg) scale(1.05); }
+        }
+        .dice-rolling {
+            animation: diceShake 0.45s ease-in-out infinite;
+        }
+
+        /* Thanh cuộn tinh tế */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #121114;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #4b3d17;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #d4af37;
+        }
+
+        /* Toast notification */
+        #toast-container {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            pointer-events: none;
+        }
+        @media (max-width: 640px) {
+            #toast-container {
+                left: 16px;
+                right: 16px;
+                bottom: 16px;
+            }
+        }
+        .toast {
+            pointer-events: auto;
+            animation: slideIn 0.3s ease-out forwards;
+        }
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="font-sans min-h-screen flex flex-col">
+
+    <!-- 1. THANH ĐIỀU HƯỚNG (HEADER) -->
+    <header class="sticky top-0 z-50 backdrop-blur-md bg-casino-black/85 border-b border-casino-gold/30 shadow-lg">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-4">
+            <!-- Logo ROYAL CASINO -->
+            <a href="#" class="flex items-center gap-3 group">
+                <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-gradient-to-br from-casino-crimson to-casino-black border border-casino-gold flex items-center justify-center shadow-gold group-hover:scale-105 transition-transform">
+                    <i class="fa-solid fa-crown text-casino-gold text-lg sm:text-xl"></i>
+                </div>
+                <div>
+                    <h1 class="font-serif text-xl sm:text-2xl font-bold tracking-wider text-gold-gradient leading-none">
+                        ROYAL CASINO
+                    </h1>
+                    <p class="text-[10px] sm:text-xs text-casino-goldLight/70 tracking-[0.2em] uppercase mt-1">
+                        Câu Lạc Bộ Giải Trí
+                    </p>
+                </div>
+            </a>
+
+            <!-- Số dư xu ảo & Nút nạp thêm -->
+            <div class="flex items-center gap-2 sm:gap-4">
+                <!-- Nút bật/tắt âm thanh -->
+                <button id="soundToggle" onclick="toggleSound()" title="Bật/Tắt âm thanh"
+                    class="w-10 h-10 rounded-full border border-casino-gold/30 bg-casino-card hover:border-casino-gold text-casino-gold flex items-center justify-center transition-colors">
+                    <i id="soundIcon" class="fa-solid fa-volume-high"></i>
+                </button>
+
+                <!-- Hộp hiển thị số dư -->
+                <div class="flex items-center gap-2 bg-casino-card/90 border border-casino-gold/40 rounded-full px-3 sm:px-5 py-2 shadow-inner">
+                    <i class="fa-solid fa-coins text-casino-gold text-base sm:text-lg animate-pulse"></i>
+                    <div class="flex flex-col leading-tight">
+                        <span class="text-[10px] text-gray-400 uppercase hidden sm:block">Số dư xu ảo</span>
+                        <span id="balanceDisplay" class="font-bold text-casino-goldLight text-sm sm:text-lg tracking-wide">10,000</span>
+                    </div>
+                </div>
+
+                <!-- Nút nạp thêm xu ảo -->
+                <button onclick="openTopUpModal()"
+                    class="btn-gold font-semibold text-xs sm:text-sm px-3 sm:px-5 py-2.5 rounded-full flex items-center gap-2 shadow-md">
+                    <i class="fa-solid fa-plus-circle"></i>
+                    <span class="hidden sm:inline">Nạp Xu Ảo</span>
+                    <span class="sm:hidden">Nạp</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- NỘI DUNG CHÍNH -->
+    <main class="flex-grow">
+
+        <!-- 2. PHẦN HERO BANNER -->
+        <section class="relative overflow-hidden border-b border-casino-gold/20">
+            <!-- Họa tiết nền chìm -->
+            <div class="absolute inset-0 bg-gradient-to-b from-casino-crimson/20 via-transparent to-casino-black pointer-events-none"></div>
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-20 lg:py-24 relative z-10 text-center">
+                <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-casino-crimson/30 border border-casino-gold/40 text-casino-goldLight text-xs sm:text-sm font-medium mb-6">
+                    <i class="fa-solid fa-sparkles text-casino-gold"></i>
+                    <span>100% Giải Trí Bằng Xu Ảo Miễn Phí</span>
+                </div>
+
+                <h2 class="font-serif text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight mb-6 leading-tight">
+                    Đỉnh Cao Giải Trí Tại <br class="hidden sm:block">
+                    <span class="text-gold-gradient">ROYAL CASINO</span>
+                </h2>
+
+                <p class="text-gray-300 text-base sm:text-lg max-w-2xl mx-auto mb-10 leading-relaxed">
+                    Trải nghiệm không gian sòng bạc hoàng gia sang trọng với hiệu ứng mượt mà. Tham gia thử vận may với <strong>Máy Xèng Cổ Điển</strong> và <strong>Tài / Xỉu Xúc Xắc</strong> hoàn toàn miễn phí bằng xu ảo.
+                </p>
+
+                <div class="flex flex-col sm:flex-row items-center justify-center gap-4">
+                    <a href="#slot-machine" class="btn-gold w-full sm:w-auto px-8 py-3.5 rounded-full font-bold text-base shadow-gold flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-gem"></i> Chơi Máy Xèng
+                    </a>
+                    <a href="#dice-roll" class="btn-crimson w-full sm:w-auto px-8 py-3.5 rounded-full font-bold text-base shadow-crimson flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-dice"></i> Chơi Tài / Xỉu
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. KHU VỰC TRÒ CHƠI TƯƠNG TÁC -->
+        <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-10">
+
+                <!-- TRÒ CHƠI 1: MÁY XÈNG 3 CUỘN (SLOT MACHINE) -->
+                <div id="slot-machine" class="gold-border-card rounded-3xl p-6 sm:p-8 shadow-2xl flex flex-col justify-between relative overflow-hidden">
+                    <!-- Trang trí góc -->
+                    <div class="absolute top-0 right-0 w-32 h-32 bg-casino-gold/10 rounded-bl-full pointer-events-none"></div>
+
+                    <div>
+                        <div class="flex items-center justify-between mb-6">
+                            <div class="flex items-center gap-3">
+                                <div class="w-11 h-11 rounded-2xl bg-casino-crimson/40 border border-casino-gold/40 flex items-center justify-center text-casino-gold text-xl">
+                                    <i class="fa-solid fa-trophy"></i>
+                                </div>
+                                <div>
+                                    <h3 class="font-serif text-2xl font-bold text-gold-gradient">Máy Xèng 3 Cuộn</h3>
+                                    <p class="text-xs text-gray-400">Quay 3 biểu tượng giống nhau để nổ hũ!</p>
+                                </div>
+                            </div>
+                            <button onclick="togglePaytable()" class="text-xs text-casino-goldLight hover:text-casino-gold border border-casino-gold/30 px-3 py-1.5 rounded-full transition-colors">
+                                <i class="fa-solid fa-table-list mr-1"></i> Bảng Thưởng
+                            </button>
+                        </div>
+
+                        <!-- Bảng thưởng (Có thể ẩn/hiện) -->
+                        <div id="paytableBox" class="hidden mb-6 bg-casino-black/80 border border-casino-gold/30 rounded-2xl p-4 text-xs sm:text-sm">
+                            <div class="flex justify-between items-center mb-2 pb-2 border-b border-casino-gold/20">
+                                <span class="font-bold text-casino-gold">Tỉ lệ trả thưởng</span>
+                                <span class="text-gray-400">Nhân theo mức cược</span>
+                            </div>
+                            <div class="grid grid-cols-2 gap-2">
+                                <div class="flex justify-between bg-casino-card px-3 py-1.5 rounded-lg"><span>7️⃣ 7️⃣ 7️⃣</span> <strong class="text-casino-gold">x20</strong></div>
+                                <div class="flex justify-between bg-casino-card px-3 py-1.5 rounded-lg"><span>💎 💎 💎</span> <strong class="text-casino-gold">x12</strong></div>
+                                <div class="flex justify-between bg-casino-card px-3 py-1.5 rounded-lg"><span>🔔 🔔 🔔</span> <strong class="text-casino-goldLight">x8</strong></div>
+                                <div class="flex justify-between bg-casino-card px-3 py-1.5 rounded-lg"><span>🍒 🍒 🍒</span> <strong class="text-casino-goldLight">x5</strong></div>
+                                <div class="flex justify-between bg-casino-card px-3 py-1.5 rounded-lg"><span>🍋 🍋 🍋</span> <strong class="text-gray-200">x4</strong></div>
+                                <div class="flex justify-between bg-casino-card px-3 py-1.5 rounded-lg"><span>2 hình giống</span> <strong class="text-green-400">x1.5</strong></div>
+                            </div>
+                        </div>
+
+                        <!-- Khung 3 cuộn quay (Reels) -->
+                        <div class="bg-gradient-to-b from-black via-casino-dark to-black border-2 border-casino-gold/60 rounded-2xl p-4 sm:p-6 shadow-inner mb-6">
+                            <div class="grid grid-cols-3 gap-3 sm:gap-4">
+                                <div class="aspect-square bg-gradient-to-b from-casino-card to-black border border-casino-gold/40 rounded-xl flex items-center justify-center overflow-hidden shadow-inner">
+                                    <span id="reel1" class="text-5xl sm:text-6xl select-none transition-transform duration-200">7️⃣</span>
+                                </div>
+                                <div class="aspect-square bg-gradient-to-b from-casino-card to-black border border-casino-gold/40 rounded-xl flex items-center justify-center overflow-hidden shadow-inner">
+                                    <span id="reel2" class="text-5xl sm:text-6xl select-none transition-transform duration-200">💎</span>
+                                </div>
+                                <div class="aspect-square bg-gradient-to-b from-casino-card to-black border border-casino-gold/40 rounded-xl flex items-center justify-center overflow-hidden shadow-inner">
+                                    <span id="reel3" class="text-5xl sm:text-6xl select-none transition-transform duration-200">🍒</span>
+                                </div>
+                            </div>
+                            <!-- Thông báo kết quả Slot -->
+                            <div id="slotResult" class="mt-4 text-center h-7 font-semibold text-sm sm:text-base text-casino-goldLight">
+                                Sẵn sàng quay! Chúc bạn may mắn!
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Bảng điều khiển mức cược Slot -->
+                    <div class="space-y-4">
+                        <div class="flex flex-wrap items-center justify-between gap-2 bg-casino-black/60 p-3 rounded-2xl border border-casino-gold/20">
+                            <span class="text-xs sm:text-sm text-gray-300 font-medium">Mức cược:</span>
+                            <div class="flex items-center gap-1.5 sm:gap-2">
+                                <button onclick="setSlotBet(100)" class="slot-bet-btn px-3 py-1.5 rounded-lg text-xs font-bold border border-casino-gold/30 bg-casino-card text-gray-200 hover:border-casino-gold transition">100</button>
+                                <button onclick="setSlotBet(500)" class="slot-bet-btn px-3 py-1.5 rounded-lg text-xs font-bold border border-casino-gold bg-casino-gold text-black transition">500</button>
+                                <button onclick="setSlotBet(1000)" class="slot-bet-btn px-3 py-1.5 rounded-lg text-xs font-bold border border-casino-gold/30 bg-casino-card text-gray-200 hover:border-casino-gold transition">1,000</button>
+                                <button onclick="setSlotBet(2000)" class="slot-bet-btn px-3 py-1.5 rounded-lg text-xs font-bold border border-casino-gold/30 bg-casino-card text-gray-200 hover:border-casino-gold transition">2,000</button>
+                            </div>
+                        </div>
+
+                        <button id="spinBtn" onclick="spinSlots()" class="btn-gold w-full py-4 rounded-2xl font-bold text-lg tracking-wide shadow-gold flex items-center justify-center gap-3">
+                            <i class="fa-solid fa-rotate"></i>
+                            <span>QUAY NGAY (<span id="slotBetDisplay">500</span> XU)</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- TRÒ CHƠI 2: TUNG XÚC XẮC TÀI / XỈU (DICE ROLL) -->
+                <div id="dice-roll" class="gold-border-card rounded-3xl p-6 sm:p-8 shadow-2xl flex flex-col justify-between relative overflow-hidden">
+                    <!-- Trang trí góc -->
+                    <div class="absolute top-0 left-0 w-32 h-32 bg-casino-crimson/20 rounded-br-full pointer-events-none"></div>
+
+                    <div>
+                        <div class="flex items-center justify-between mb-6">
+                            <div class="flex items-center gap-3">
+                                <div class="w-11 h-11 rounded-2xl bg-casino-crimson/40 border border-casino-gold/40 flex items-center justify-center text-casino-gold text-xl">
+                                    <i class="fa-solid fa-dice"></i>
+                                </div>
+                                <div>
+                                    <h3 class="font-serif text-2xl font-bold text-gold-gradient">Tài / Xỉu Xúc Xắc</h3>
+                                    <p class="text-xs text-gray-400">3 viên xúc xắc • Thưởng x2 tiền cược</p>
+                                </div>
+                            </div>
+                            <span class="text-xs bg-casino-crimson/30 border border-casino-gold/30 text-casino-goldLight px-3 py-1.5 rounded-full">
+                                Xỉu: 3–10 | Tài: 11–18
+                            </span>
+                        </div>
+
+                        <!-- Khu vực hiển thị 3 viên xúc xắc -->
+                        <div class="bg-gradient-to-b from-black via-casino-dark to-black border-2 border-casino-gold/60 rounded-2xl p-6 shadow-inner mb-6">
+                            <div class="flex items-center justify-center gap-4 sm:gap-6 my-2">
+                                <div id="dice1" class="w-16 h-16 sm:w-20 sm:h-20 bg-gradient-to-br from-white to-gray-200 text-casino-black rounded-2xl shadow-lg border-2 border-casino-gold/70 flex items-center justify-center text-3xl sm:text-4xl">
+                                    <i class="fa-solid fa-dice-four"></i>
+                                </div>
+                                <div id="dice2" class="w-16 h-16 sm:w-20 sm:h-20 bg-gradient-to-br from-white to-gray-200 text-casino-black rounded-2xl shadow-lg border-2 border-casino-gold/70 flex items-center justify-center text-3xl sm:text-4xl">
+                                    <i class="fa-solid fa-dice-five"></i>
+                                </div>
+                                <div id="dice3" class="w-16 h-16 sm:w-20 sm:h-20 bg-gradient-to-br from-white to-gray-200 text-casino-black rounded-2xl shadow-lg border-2 border-casino-gold/70 flex items-center justify-center text-3xl sm:text-4xl">
+                                    <i class="fa-solid fa-dice-two"></i>
+                                </div>
+                            </div>
+
+                            <!-- Tổng điểm & Kết quả -->
+                            <div class="mt-5 text-center">
+                                <div id="diceSumDisplay" class="inline-block px-4 py-1 rounded-full bg-casino-card border border-casino-gold/30 text-xs text-gray-300 mb-2">
+                                    Tổng điểm: <strong class="text-casino-gold">11 (TÀI)</strong>
+                                </div>
+                                <div id="diceResult" class="h-6 font-semibold text-sm sm:text-base text-casino-goldLight">
+                                    Chọn TÀI hoặc XỈU để đặt cược!
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Bảng chọn cửa & mức cược Tài/Xỉu -->
+                    <div class="space-y-4">
+                        <!-- Chọn Tài / Xỉu -->
+                        <div class="grid grid-cols-2 gap-3">
+                            <button id="btnSelectXiu" onclick="selectDiceChoice('XIU')" class="py-3.5 rounded-2xl border-2 border-casino-gold/30 bg-casino-card hover:border-casino-gold transition flex flex-col items-center justify-center">
+                                <span class="font-serif text-xl font-bold text-white">XỈU</span>
+                                <span class="text-[11px] text-gray-400">Tổng 3 – 10 (1 ăn 2)</span>
+                            </button>
+                            <button id="btnSelectTai" onclick="selectDiceChoice('TAI')" class="py-3.5 rounded-2xl border-2 border-casino-gold bg-casino-crimson/50 shadow-crimson transition flex flex-col items-center justify-center">
+                                <span class="font-serif text-xl font-bold text-gold-gradient">TÀI</span>
+                                <span class="text-[11px] text-casino-goldLight/80">Tổng 11 – 18 (1 ăn 2)</span>
+                            </button>
+                        </div>
+
+                        <!-- Mức cược -->
+                        <div class="flex flex-wrap items-center justify-between gap-2 bg-casino-black/60 p-3 rounded-2xl border border-casino-gold/20">
+                            <span class="text-xs sm:text-sm text-gray-300 font-medium">Mức cược:</span>
+                            <div class="flex items-center gap-1.5 sm:gap-2">
+                                <button onclick="setDiceBet(100)" class="dice-bet-btn px-3 py-1.5 rounded-lg text-xs font-bold border border-casino-gold/30 bg-casino-card text-gray-200 hover:border-casino-gold transition">100</button>
+                                <button onclick="setDiceBet(500)" class="dice-bet-btn px-3 py-1.5 rounded-lg text-xs font-bold border border-casino-gold bg-casino-gold text-black transition">500</button>
+                                <button onclick="setDiceBet(1000)" class="dice-bet-btn px-3 py-1.5 rounded-lg text-xs font-bold border border-casino-gold/30 bg-casino-card text-gray-200 hover:border-casino-gold transition">1,000</button>
+                                <button onclick="setDiceBet(2000)" class="dice-bet-btn px-3 py-1.5 rounded-lg text-xs font-bold border border-casino-gold/30 bg-casino-card text-gray-200 hover:border-casino-gold transition">2,000</button>
+                            </div>
+                        </div>
+
+                        <button id="rollBtn" onclick="rollDice()" class="btn-crimson w-full py-4 rounded-2xl font-bold text-lg tracking-wide shadow-crimson flex items-center justify-center gap-3">
+                            <i class="fa-solid fa-dice-d6"></i>
+                            <span>TUNG XÚC XẮC (<span id="diceBetDisplay">500</span> XU)</span>
+                        </button>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- 4. LỊCH SỬ CƯỢC GẦN NHẤT -->
+        <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-16">
+            <div class="gold-border-card rounded-3xl p-6 sm:p-8 shadow-2xl">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 pb-4 border-b border-casino-gold/20">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-casino-gold/15 border border-casino-gold/40 flex items-center justify-center text-casino-gold">
+                            <i class="fa-solid fa-clock-rotate-left"></i>
+                        </div>
+                        <div>
+                            <h3 class="font-serif text-xl sm:text-2xl font-bold text-gold-gradient">Lịch Sử Cược Gần Nhất</h3>
+                            <p class="text-xs text-gray-400">Hiển thị tối đa 15 lượt chơi mới nhất của bạn</p>
+                        </div>
+                    </div>
+                    <button onclick="clearHistory()" class="text-xs text-gray-400 hover:text-red-400 border border-gray-700 hover:border-red-500/40 px-4 py-2 rounded-full transition-colors self-start sm:self-auto">
+                        <i class="fa-solid fa-trash-can mr-1"></i> Xóa Lịch Sử
+                    </button>
+                </div>
+
+                <!-- Bảng lịch sử -->
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse text-sm">
+                        <thead>
+                            <tr class="text-casino-goldLight border-b border-casino-gold/20 text-xs uppercase tracking-wider">
+                                <th class="py-3 px-4">Thời gian</th>
+                                <th class="py-3 px-4">Trò chơi</th>
+                                <th class="py-3 px-4">Chi tiết</th>
+                                <th class="py-3 px-4 text-right">Tiền cược</th>
+                                <th class="py-3 px-4 text-right">Kết quả</th>
+                            </tr>
+                        </thead>
+                        <tbody id="historyTableBody" class="divide-y divide-gray-800/70">
+                            <tr id="emptyHistoryRow">
+                                <td colspan="5" class="py-8 text-center text-gray-500 italic">
+                                    Chưa có lượt cược nào. Hãy thử vận may với Máy Xèng hoặc Tài/Xỉu ngay phía trên!
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- 5. FOOTER -->
+    <footer class="bg-casino-black border-t border-casino-gold/30 py-8">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-3">
+            <div class="flex items-center justify-center gap-2 text-casino-gold font-serif text-lg font-bold">
+                <i class="fa-solid fa-crown"></i>
+                <span>ROYAL CASINO</span>
+            </div>
+            <p class="text-xs sm:text-sm text-gray-400 max-w-2xl mx-auto leading-relaxed">
+                <strong class="text-casino-goldLight">Lưu ý quan trọng:</strong> Đây là trang web <strong>mô phỏng giải trí hoàn toàn bằng xu ảo miễn phí</strong>, không liên quan đến tiền thật, không có chức năng quy đổi hoặc giao dịch tài chính thực tế.
+            </p>
+            <p class="text-xs text-gray-600">
+                © 2026 Royal Casino Simulation. Thiết kế phục vụ mục đích giải trí và học tập.
+            </p>
+        </div>
+    </footer>
+
+    <!-- MODAL NẠP THÊM XU ẢO -->
+    <div id="topUpModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+        <div class="gold-border-card rounded-3xl max-w-md w-full p-6 sm:p-8 shadow-gold-strong relative">
+            <button onclick="closeTopUpModal()" class="absolute top-5 right-5 text-gray-400 hover:text-white text-xl">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+
+            <div class="text-center mb-6">
+                <div class="w-16 h-16 rounded-full bg-casino-gold/15 border border-casino-gold mx-auto flex items-center justify-center text-casino-gold text-3xl mb-3">
+                    <i class="fa-solid fa-coins"></i>
+                </div>
+                <h3 class="font-serif text-2xl font-bold text-gold-gradient">Nạp Thêm Xu Ảo</h3>
+                <p class="text-sm text-gray-400 mt-1">Chọn gói xu ảo miễn phí để tiếp tục giải trí</p>
+            </div>
+
+            <div class="grid grid-cols-1 gap-3 mb-6">
+                <button onclick="addVirtualCoins(2000)" class="flex items-center justify-between p-4 rounded-2xl bg-casino-card border border-casino-gold/30 hover:border-casino-gold hover:bg-casino-gold/10 transition">
+                    <span class="font-bold text-white flex items-center gap-2"><i class="fa-solid fa-sack-dollar text-casino-gold"></i> Gói Tân Thủ</span>
+                    <span class="font-bold text-casino-goldLight">+2,000 Xu</span>
+                </button>
+                <button onclick="addVirtualCoins(5000)" class="flex items-center justify-between p-4 rounded-2xl bg-casino-card border border-casino-gold/30 hover:border-casino-gold hover:bg-casino-gold/10 transition">
+                    <span class="font-bold text-white flex items-center gap-2"><i class="fa-solid fa-gem text-casino-gold"></i> Gói Hoàng Gia</span>
+                    <span class="font-bold text-casino-goldLight">+5,000 Xu</span>
+                </button>
+                <button onclick="addVirtualCoins(10000)" class="flex items-center justify-between p-4 rounded-2xl bg-gradient-to-r from-casino-crimson/40 to-casino-card border border-casino-gold hover:shadow-gold transition">
+                    <span class="font-bold text-white flex items-center gap-2"><i class="fa-solid fa-crown text-casino-gold"></i> Gói Đại Gia VIP</span>
+                    <span class="font-bold text-casino-gold">+10,000 Xu</span>
+                </button>
+            </div>
+
+            <button onclick="closeTopUpModal()" class="w-full py-3 rounded-xl border border-gray-700 text-gray-300 hover:bg-gray-800 transition text-sm font-medium">
+                Đóng
+            </button>
+        </div>
+    </div>
+
+    <!-- KHU VỰC HIỂN THỊ THÔNG BÁO (TOAST) -->
+    <div id="toast-container"></div>
+
+    <!-- JAVASCRIPT XỬ LÝ LOGIC TRÒ CHƠI -->
+    <script>
+        // ===== 1. QUẢN LÝ TRẠNG THÁI CHUNG =====
+        let balance = 10000;
+        let slotBet = 500;
+        let diceBet = 500;
+        let diceChoice = 'TAI'; // 'TAI' hoặc 'XIU'
+        let isSpinning = false;
+        let isRolling = false;
+        let soundEnabled = true;
+        let betHistory = [];
+
+        // Biểu tượng máy xèng
+        const slotSymbols = ['7️⃣', '💎', '🔔', '🍒', '🍋'];
+        const diceIcons = [
+            'fa-dice-one',
+            'fa-dice-two',
+            'fa-dice-three',
+            'fa-dice-four',
+            'fa-dice-five',
+            'fa-dice-six'
+        ];
+
+        // Khởi tạo bộ tổng hợp âm thanh đơn giản bằng Tone.js
+        let synth = null;
+        function playTone(freq, duration = '8n', type = 'triangle') {
+            if (!soundEnabled || typeof Tone === 'undefined') return;
+            try {
+                if (Tone.context.state !== 'running') {
+                    Tone.start();
+                }
+                if (!synth) {
+                    synth = new Tone.Synth().toDestination();
+                }
+                synth.oscillator.type = type;
+                synth.triggerAttackRelease(freq, duration);
+            } catch (e) {
+                // Bỏ qua lỗi âm thanh nếu trình duyệt chặn tự động phát
+            }
+        }
+
+        function playWinSound() {
+            if (!soundEnabled) return;
+            playTone('C5', '16n');
+            setTimeout(() => playTone('E5', '16n'), 100);
+            setTimeout(() => playTone('G5', '16n'), 200);
+            setTimeout(() => playTone('C6', '8n'), 300);
+        }
+
+        function playLoseSound() {
+            if (!soundEnabled) return;
+            playTone('E3', '16n', 'sawtooth');
+            setTimeout(() => playTone('C3', '8n', 'sawtooth'), 120);
+        }
+
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            const icon = document.getElementById('soundIcon');
+            icon.className = soundEnabled ? 'fa-solid fa-volume-high' : 'fa-solid fa-volume-xmark text-gray-500';
+            showToast(soundEnabled ? 'Đã bật âm thanh hiệu ứng' : 'Đã tắt âm thanh hiệu ứng', 'info');
+        }
+
+        // Cập nhật hiển thị số dư
+        function updateBalanceUI() {
+            document.getElementById('balanceDisplay').textContent = balance.toLocaleString('vi-VN');
+        }
+
+        // Hiển thị thông báo (Toast thay thế cho alert)
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            
+            let borderColor = 'border-casino-gold/50';
+            let icon = 'fa-circle-info text-casino-gold';
+            if (type === 'win') {
+                borderColor = 'border-green-500';
+                icon = 'fa-trophy text-green-400';
+            } else if (type === 'error') {
+                borderColor = 'border-red-500';
+                icon = 'fa-triangle-exclamation text-red-400';
+            }
+
+            toast.className = `toast bg-casino-card/95 backdrop-blur border ${borderColor} text-white px-4 py-3 rounded-2xl shadow-2xl flex items-center gap-3 text-sm max-w-sm`;
+            toast.innerHTML = `<i class="fa-solid ${icon} text-lg"></i><span>${message}</span>`;
+            container.appendChild(toast);
+
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateY(10px)';
+                toast.style.transition = 'all 0.3s ease';
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        // ===== 2. XỬ LÝ NẠP XU ẢO =====
+        function openTopUpModal() {
+            const modal = document.getElementById('topUpModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeTopUpModal() {
+            const modal = document.getElementById('topUpModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function addVirtualCoins(amount) {
+            balance += amount;
+            updateBalanceUI();
+            playWinSound();
+            closeTopUpModal();
+            showToast(`Nạp thành công +${amount.toLocaleString('vi-VN')} xu ảo miễn phí!`, 'win');
+        }
+
+        // ===== 3. LỊCH SỬ CƯỢC =====
+        function addHistory(gameName, detail, betAmount, profit) {
+            const now = new Date();
+            const timeStr = now.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+            
+            betHistory.unshift({ time: timeStr, gameName, detail, betAmount, profit });
+            if (betHistory.length > 15) {
+                betHistory.pop();
+            }
+            renderHistory();
+        }
+
+        function renderHistory() {
+            const tbody = document.getElementById('historyTableBody');
+            if (betHistory.length === 0) {
+                tbody.innerHTML = `
+                    <tr id="emptyHistoryRow">
+                        <td colspan="5" class="py-8 text-center text-gray-500 italic">
+                            Chưa có lượt cược nào. Hãy thử vận may với Máy Xèng hoặc Tài/Xỉu ngay phía trên!
+                        </td>
+                    </tr>`;
+                return;
+            }
+
+            tbody.innerHTML = betHistory.map(item => {
+                const isWin = item.profit > 0;
+                const resultText = isWin 
+                    ? `<span class="text-green-400 font-bold">+${item.profit.toLocaleString('vi-VN')}</span>`
+                    : `<span class="text-red-400 font-bold">${item.profit.toLocaleString('vi-VN')}</span>`;
+                return `
+                    <tr class="hover:bg-casino-gold/5 transition-colors">
+                        <td class="py-3 px-4 text-gray-400 text-xs">${item.time}</td>
+                        <td class="py-3 px-4 font-semibold text-casino-goldLight">${item.gameName}</td>
+                        <td class="py-3 px-4 text-gray-300">${item.detail}</td>
+                        <td class="py-3 px-4 text-right text-gray-300">${item.betAmount.toLocaleString('vi-VN')}</td>
+                        <td class="py-3 px-4 text-right">${resultText}</td>
+                    </tr>`;
+            }).join('');
+        }
+
+        function clearHistory() {
+            betHistory = [];
+            renderHistory();
+            showToast('Đã xóa lịch sử cược', 'info');
+        }
+
+        // ===== 4. TRÒ CHƠI 1: MÁY XÈNG 3 CUỘN (SLOT MACHINE) =====
+        function togglePaytable() {
+            const box = document.getElementById('paytableBox');
+            box.classList.toggle('hidden');
+        }
+
+        function setSlotBet(amount) {
+            if (isSpinning) return;
+            slotBet = amount;
+            document.getElementById('slotBetDisplay').textContent = amount.toLocaleString('vi-VN');
+            
+            // Cập nhật trạng thái nút
+            document.querySelectorAll('.slot-bet-btn').forEach(btn => {
+                const val = parseInt(btn.textContent.replace(/,/g, ''), 10);
+                if (val === amount) {
+                    btn.className = 'slot-bet-btn px-3 py-1.5 rounded-lg text-xs font-bold border border-casino-gold bg-casino-gold text-black transition';
+                } else {
+                    btn.className = 'slot-bet-btn px-3 py-1.5 rounded-lg text-xs font-bold border border-casino-gold/30 bg-casino-card text-gray-200 hover:border-casino-gold transition';
+                }
+            });
+        }
+
+        function spinSlots() {
+            if (isSpinning) return;
+            if (balance < slotBet) {
+                showToast('Số dư không đủ! Hãy bấm nút Nạp Xu Ảo miễn phí.', 'error');
+                openTopUpModal();
+                return;
+            }
+
+            isSpinning = true;
+            balance -= slotBet;
+            updateBalanceUI();
+
+            const spinBtn = document.getElementById('spinBtn');
+            spinBtn.disabled = true;
+
+            const reel1 = document.getElementById('reel1');
+            const reel2 = document.getElementById('reel2');
+            const reel3 = document.getElementById('reel3');
+            const resultDiv = document.getElementById('slotResult');
+
+            resultDiv.textContent = 'Đang quay các cuộn...';
+            resultDiv.className = 'mt-4 text-center h-7 font-semibold text-sm sm:text-base text-gray-300';
+
+            reel1.classList.add('reel-spinning');
+            reel2.classList.add('reel-spinning');
+            reel3.classList.add('reel-spinning');
+
+            playTone('A4', '32n');
+
+            // Chọn kết quả ngẫu nhiên
+            const r1 = slotSymbols[Math.floor(Math.random() * slotSymbols.length)];
+            const r2 = slotSymbols[Math.floor(Math.random() * slotSymbols.length)];
+            const r3 = slotSymbols[Math.floor(Math.random() * slotSymbols.length)];
+
+            // Dừng lần lượt từng cuộn để tăng kịch tính
+            setTimeout(() => {
+                reel1.classList.remove('reel-spinning');
+                reel1.textContent = r1;
+                playTone('C5', '32n');
+            }, 600);
+
+            setTimeout(() => {
+                reel2.classList.remove('reel-spinning');
+                reel2.textContent = r2;
+                playTone('D5', '32n');
+            }, 1050);
+
+            setTimeout(() => {
+                reel3.classList.remove('reel-spinning');
+                reel3.textContent = r3;
+
+                // Tính thưởng
+                let multiplier = 0;
+                if (r1 === r2 && r2 === r3) {
+                    if (r1 === '7️⃣') multiplier = 20;
+                    else if (r1 === '💎') multiplier = 12;
+                    else if (r1 === '🔔') multiplier = 8;
+                    else if (r1 === '🍒') multiplier = 5;
+                    else multiplier = 4;
+                } else if (r1 === r2 || r2 === r3 || r1 === r3) {
+                    multiplier = 1.5;
+                }
+
+                const payout = Math.round(slotBet * multiplier);
+                const netProfit = payout - slotBet;
+
+                if (payout > 0) {
+                    balance += payout;
+                    updateBalanceUI();
+                    playWinSound();
+                    resultDiv.textContent = `🎉 CHÚC MỪNG! Bạn thắng ${payout.toLocaleString('vi-VN')} xu (x${multiplier})!`;
+                    resultDiv.className = 'mt-4 text-center h-7 font-bold text-sm sm:text-base text-green-400';
+                    showToast(`Máy Xèng: Thắng +${payout.toLocaleString('vi-VN')} xu ảo!`, 'win');
+                } else {
+                    playLoseSound();
+                    resultDiv.textContent = 'Rất tiếc, chưa trúng thưởng. Thử lại nhé!';
+                    resultDiv.className = 'mt-4 text-center h-7 font-semibold text-sm sm:text-base text-red-400';
+                }
+
+                addHistory('Máy Xèng', `${r1} ${r2} ${r3}`, slotBet, netProfit);
+
+                isSpinning = false;
+                spinBtn.disabled = false;
+            }, 1500);
+        }
+
+        // ===== 5. TRÒ CHƠI 2: TUNG XÚC XẮC TÀI / XỈU =====
+        function selectDiceChoice(choice) {
+            if (isRolling) return;
+            diceChoice = choice;
+            const btnXiu = document.getElementById('btnSelectXiu');
+            const btnTai = document.getElementById('btnSelectTai');
+
+            if (choice === 'XIU') {
+                btnXiu.className = 'py-3.5 rounded-2xl border-2 border-casino-gold bg-casino-crimson/50 shadow-crimson transition flex flex-col items-center justify-center';
+                btnTai.className = 'py-3.5 rounded-2xl border-2 border-casino-gold/30 bg-casino-card hover:border-casino-gold transition flex flex-col items-center justify-center';
+            } else {
+                btnTai.className = 'py-3.5 rounded-2xl border-2 border-casino-gold bg-casino-crimson/50 shadow-crimson transition flex flex-col items-center justify-center';
+                btnXiu.className = 'py-3.5 rounded-2xl border-2 border-casino-gold/30 bg-casino-card hover:border-casino-gold transition flex flex-col items-center justify-center';
+            }
+        }
+
+        function setDiceBet(amount) {
+            if (isRolling) return;
+            diceBet = amount;
+            document.getElementById('diceBetDisplay').textContent = amount.toLocaleString('vi-VN');
+
+            document.querySelectorAll('.dice-bet-btn').forEach(btn => {
+                const val = parseInt(btn.textContent.replace(/,/g, ''), 10);
+                if (val === amount) {
+                    btn.className = 'dice-bet-btn px-3 py-1.5 rounded-lg text-xs font-bold border border-casino-gold bg-casino-gold text-black transition';
+                } else {
+                    btn.className = 'dice-bet-btn px-3 py-1.5 rounded-lg text-xs font-bold border border-casino-gold/30 bg-casino-card text-gray-200 hover:border-casino-gold transition';
+                }
+            });
+        }
+
+        function rollDice() {
+            if (isRolling) return;
+            if (balance < diceBet) {
+                showToast('Số dư không đủ! Hãy bấm nút Nạp Xu Ảo miễn phí.', 'error');
+                openTopUpModal();
+                return;
+            }
+
+            isRolling = true;
+            balance -= diceBet;
+            updateBalanceUI();
+
+            const rollBtn = document.getElementById('rollBtn');
+            rollBtn.disabled = true;
+
+            const d1El = document.getElementById('dice1');
+            const d2El = document.getElementById('dice2');
+            const d3El = document.getElementById('dice3');
+            const sumDisplay = document.getElementById('diceSumDisplay');
+            const resultDiv = document.getElementById('diceResult');
+
+            d1El.classList.add('dice-rolling');
+            d2El.classList.add('dice-rolling');
+            d3El.classList.add('dice-rolling');
+
+            resultDiv.textContent = 'Đang tung xúc xắc...';
+            resultDiv.className = 'h-6 font-semibold text-sm sm:text-base text-gray-300';
+            playTone('G4', '16n');
+
+            setTimeout(() => {
+                const v1 = Math.floor(Math.random() * 6) + 1;
+                const v2 = Math.floor(Math.random() * 6) + 1;
+                const v3 = Math.floor(Math.random() * 6) + 1;
+                const sum = v1 + v2 + v3;
+                const outcome = sum >= 11 ? 'TAI' : 'XIU';
+                const outcomeText = outcome === 'TAI' ? 'TÀI' : 'XỈU';
+                const choiceText = diceChoice === 'TAI' ? 'TÀI' : 'XỈU';
+
+                d1El.classList.remove('dice-rolling');
+                d2El.classList.remove('dice-rolling');
+                d3El.classList.remove('dice-rolling');
+
+                d1El.innerHTML = `<i class="fa-solid ${diceIcons[v1 - 1]}"></i>`;
+                d2El.innerHTML = `<i class="fa-solid ${diceIcons[v2 - 1]}"></i>`;
+                d3El.innerHTML = `<i class="fa-solid ${diceIcons[v3 - 1]}"></i>`;
+
+                sumDisplay.innerHTML = `Tổng điểm: <strong class="text-casino-gold">${sum} (${outcomeText})</strong>`;
+
+                if (diceChoice === outcome) {
+                    const payout = diceBet * 2;
+                    balance += payout;
+                    updateBalanceUI();
+                    playWinSound();
+                    resultDiv.textContent = `🎉 CHÍNH XÁC! Bạn chọn ${choiceText} và thắng ${payout.toLocaleString('vi-VN')} xu!`;
+                    resultDiv.className = 'h-6 font-bold text-sm sm:text-base text-green-400';
+                    showToast(`Tài/Xỉu: Ra ${sum} (${outcomeText}) - Thắng +${payout.toLocaleString('vi-VN')} xu!`, 'win');
+                    addHistory('Tài / Xỉu', `Đặt ${choiceText} • Ra ${v1}-${v2}-${v3} (${sum})`, diceBet, diceBet);
+                } else {
+                    playLoseSound();
+                    resultDiv.textContent = `Rất tiếc! Kết quả là ${outcomeText} (${sum} điểm).`;
+                    resultDiv.className = 'h-6 font-semibold text-sm sm:text-base text-red-400';
+                    addHistory('Tài / Xỉu', `Đặt ${choiceText} • Ra ${v1}-${v2}-${v3} (${sum})`, diceBet, -diceBet);
+                }
+
+                isRolling = false;
+                rollBtn.disabled = false;
+            }, 900);
+        }
+    </script>
+</body>
+</html>
